@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# 中間ファイル・確認用（tools/build_rig.py で再生成できる）
+out/frames/
+out/*.mp4
+out/*.png

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>わかおしAR</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+      background: radial-gradient(120% 80% at 50% 0%, #3a1b2c 0%, #1a0f16 60%);
+      color: #ffe8f0;
+      display: flex; flex-direction: column; align-items: center;
+      padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+    }
+    .tabs { display: flex; gap: .5rem; margin-bottom: .6rem; }
+    .tabs button {
+      font: inherit; font-size: .95rem; font-weight: 600;
+      padding: .55rem 1.1rem; border-radius: 999px; cursor: pointer;
+      color: #ffd3e4; background: rgba(255,255,255,.06); border: 1px solid rgba(255,140,180,.3);
+    }
+    .tabs button[aria-pressed="true"] { color: #fff; background: linear-gradient(135deg, #e0567f, #9b5de5); border-color: transparent; }
+
+    .stage { position: relative; width: 100%; max-width: 520px; flex: 1; min-height: 60vh; }
+    model-viewer {
+      width: 100%; height: 100%;
+      --poster-color: transparent;
+      --progress-bar-color: #e0567f;
+    }
+    .ar-btn {
+      position: absolute; left: 50%; bottom: 1rem; transform: translateX(-50%);
+      display: flex; align-items: center; gap: .6rem;
+      background: linear-gradient(135deg, #e0567f, #9b5de5);
+      color: #fff; font: inherit; font-size: 1.1rem; font-weight: 700;
+      padding: .95rem 2rem; border: 0; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(255,100,160,.35);
+      white-space: nowrap;
+    }
+    .ar-btn:active { transform: translateX(-50%) scale(.97); }
+
+    .howto {
+      width: 100%; max-width: 520px; margin-top: .8rem;
+      background: rgba(0,0,0,.25); border-radius: 14px; padding: .8rem 1rem;
+      font-size: .8rem; line-height: 1.7; color: #dbb; list-style: none;
+    }
+    .howto b { color: #fff; font-weight: 600; }
+    .status { font-size: .75rem; color: #c88; margin-top: .6rem; min-height: 1em; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="tabs" role="group" aria-label="キャラクター">
+    <button data-c="ichiko" aria-pressed="true">和歌山市子</button>
+    <button data-c="wakako" aria-pressed="false">和歌浦和歌子</button>
+  </div>
+
+  <div class="stage">
+    <model-viewer id="mv"
+      src="out/ichiko.glb" ios-src="out/ichiko.usdz" alt="和歌山市子"
+      ar ar-modes="quick-look scene-viewer webxr" ar-placement="floor" ar-scale="auto"
+      autoplay camera-controls disable-pan
+      camera-orbit="0deg 90deg auto" field-of-view="28deg"
+      shadow-intensity="0" exposure="1" interaction-prompt="none">
+      <button slot="ar-button" class="ar-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+        ARで見る
+      </button>
+    </model-viewer>
+  </div>
+
+  <ul class="howto">
+    <li><b>設置</b>：床に向けてゆっくり動かすと、足元から床に立ちます（身長160cm）</li>
+    <li><b>移動・回転</b>：1本指でドラッグ／2本指でひねる</li>
+    <li><b>大きさ</b>：2本指でピンチ（iPhone/iPadは100%付近で吸着）</li>
+  </ul>
+  <p id="status" class="status"></p>
+
+<script type="module">
+  const mv = document.getElementById('mv');
+  const names = { ichiko: '和歌山市子', wakako: '和歌浦和歌子' };
+  const tabs = document.querySelectorAll('.tabs button');
+
+  function show(c) {
+    mv.src = `out/${c}.glb`;
+    mv.iosSrc = `out/${c}.usdz`;
+    mv.alt = names[c];
+    tabs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === c)));
+    history.replaceState(null, '', `?c=${c}`);
+  }
+  tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.c)));
+  const q = new URLSearchParams(location.search).get('c');
+  if (q in names) show(q);
+
+  // AR に入れない環境（PC など）では案内を出す
+  await customElements.whenDefined('model-viewer');
+  mv.addEventListener('load', () => {
+    if (!mv.canActivateAR) {
+      document.getElementById('status').textContent =
+        'この端末ではARを起動できません。iPhone / iPad（Safari）または Android（Chrome）で開いてください。';
+    }
+  }, { once: true });
+  mv.addEventListener('ar-status', e => {
+    if (e.detail.status === 'failed') document.getElementById('status').textContent = 'ARを開始できませんでした。';
+  });
+</script>
+</body>
+</html>

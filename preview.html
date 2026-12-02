@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>アニメーション確認</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #f4eef1; font-family: system-ui, sans-serif; }
+    model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
+    #bar { position: fixed; left: 12px; top: 10px; display: flex; gap: 6px; }
+    #bar a { padding: 6px 12px; border-radius: 16px; background: #fff; color: #744; text-decoration: none; font-size: 13px; }
+    #bar a.on { background: #c06; color: #fff; }
+    #info { position: fixed; left: 12px; bottom: 10px; font-size: 12px; color: #866; }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <a href="?c=ichiko" data-c="ichiko">和歌山市子</a>
+    <a href="?c=wakako" data-c="wakako">和歌浦和歌子</a>
+  </div>
+  <model-viewer id="mv" autoplay camera-controls
+                camera-orbit="0deg 90deg auto" field-of-view="30deg"
+                shadow-intensity="0" exposure="1" interaction-prompt="none"></model-viewer>
+  <div id="info"></div>
+<script>
+  const c = new URLSearchParams(location.search).get('c') || 'ichiko';
+  document.querySelector(`#bar a[data-c="${c}"]`)?.classList.add('on');
+  const mv = document.getElementById('mv'), info = document.getElementById('info');
+  mv.src = `out/${c}.glb`;
+  // 確認用: 経過時間を表示（24秒ループ）
+  mv.addEventListener('error', e => info.textContent = '読み込みエラー: ' + (e.detail?.sourceError || e.type));
+  setInterval(() => { if (mv.loaded) info.textContent = `${mv.currentTime.toFixed(1)} / ${mv.duration.toFixed(0)} 秒`; }, 100);
+</script>
+</body>
+</html>
