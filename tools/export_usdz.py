@@ -16,7 +16,7 @@ ALPHA_CUT = 0.35   # これ未満のアルファは透明、以上は不透明
 
 
 def make_material(stage, path, tex, threshold=None, constant=None):
-    """板ポリ用の UsdPreviewSurface。色は発光(emissive)で出して照明の影響を受けにくくする"""
+    """板ポリ用の UsdPreviewSurface（切り抜き）"""
     mat = UsdShade.Material.Define(stage, path)
     st = UsdShade.Shader.Define(stage, f'{path}/UV')
     st.CreateIdAttr('UsdPrimvarReader_float2')
@@ -29,23 +29,22 @@ def make_material(stage, path, tex, threshold=None, constant=None):
     t.CreateInput('st', Sdf.ValueTypeNames.Float2).ConnectToSource(st_out)
     t.CreateInput('wrapS', Sdf.ValueTypeNames.Token).Set('clamp')
     t.CreateInput('wrapT', Sdf.ValueTypeNames.Token).Set('clamp')
-    t.CreateInput('sourceColorSpace', Sdf.ValueTypeNames.Token).Set('sRGB')
     rgb = t.CreateOutput('rgb', Sdf.ValueTypeNames.Float3)
     a = t.CreateOutput('a', Sdf.ValueTypeNames.Float)
 
     s = UsdShade.Shader.Define(stage, f'{path}/Surface')
     s.CreateIdAttr('UsdPreviewSurface')
-    s.CreateInput('diffuseColor', Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(0, 0, 0))
+    # 発光(emissive)で色を出すと AR Quick Look ではカメラ映像に加算され、暗い色が透けて全体が白っぽくなる。
+    # 前回版(wakaoshiAR)で実績のある「diffuse に色・opacity にアルファ・opacityThreshold で切り抜き」にする
     if constant is None:
-        s.CreateInput('emissiveColor', Sdf.ValueTypeNames.Color3f).ConnectToSource(rgb)
+        s.CreateInput('diffuseColor', Sdf.ValueTypeNames.Color3f).ConnectToSource(rgb)
     else:
-        s.CreateInput('emissiveColor', Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*constant))
+        s.CreateInput('diffuseColor', Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*constant))
     s.CreateInput('opacity', Sdf.ValueTypeNames.Float).ConnectToSource(a)
     if threshold is not None:
         s.CreateInput('opacityThreshold', Sdf.ValueTypeNames.Float).Set(threshold)
     s.CreateInput('metallic', Sdf.ValueTypeNames.Float).Set(0.0)
     s.CreateInput('roughness', Sdf.ValueTypeNames.Float).Set(1.0)
-    s.CreateInput('useSpecularWorkflow', Sdf.ValueTypeNames.Int).Set(0)
     mat.CreateSurfaceOutput().ConnectToSource(s.ConnectableAPI(), 'surface')
     return mat
 

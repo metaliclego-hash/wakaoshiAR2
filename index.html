@@ -57,7 +57,7 @@
 
   <div class="stage">
     <model-viewer id="mv"
-      src="out/ichiko.glb" ios-src="out/ichiko.usdz" alt="和歌山市子"
+      src="out/ichiko.glb?v=3" ios-src="out/ichiko.usdz?v=3" alt="和歌山市子"
       ar ar-modes="quick-look scene-viewer webxr" ar-placement="floor" ar-scale="auto"
       autoplay camera-controls disable-pan
       camera-orbit="0deg 90deg auto" field-of-view="28deg"
@@ -81,12 +81,13 @@
 
 <script type="module">
   const mv = document.getElementById('mv');
+  const V = 3;   // モデルを更新したら上げる（スマホのキャッシュ対策）
   const names = { ichiko: '和歌山市子', wakako: '和歌浦和歌子' };
   const tabs = document.querySelectorAll('.tabs button');
 
   function show(c) {
-    mv.src = `out/${c}.glb`;
-    mv.iosSrc = `out/${c}.usdz`;
+    mv.src = `out/${c}.glb?v=${V}`;
+    mv.iosSrc = `out/${c}.usdz?v=${V}`;
     mv.alt = names[c];
     tabs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === c)));
     history.replaceState(null, '', `?c=${c}`);
