@@ -12,6 +12,7 @@ import build_rig as br
 
 Z_BACK = -0.2      # 裏面の奥行き(cm)
 Z_FACE = 0.06      # 表情差分を手前に浮かせる量(cm)
+ALPHA_CUT = 0.35   # これ未満のアルファは透明、以上は不透明
 
 
 def make_material(stage, path, tex, threshold=None, constant=None):
@@ -119,7 +120,8 @@ def export(name):
     UsdSkel.BindingAPI.Apply(skel.GetPrim()).CreateAnimationSourceRel().SetTargets([anim.GetPath()])
 
     # マテリアル
-    m_front = make_material(stage, '/Root/Char/Materials/Front', texs['tex'])
+    # 半透明(ブレンド)にすると AR Quick Look では暗い色が透けるため、切り抜き(2値)にする
+    m_front = make_material(stage, '/Root/Char/Materials/Front', texs['tex'], threshold=ALPHA_CUT)
     m_back = make_material(stage, '/Root/Char/Materials/Back', texs['back'], threshold=0.5, constant=(0.84, 0.84, 0.84))
     m_face = make_material(stage, '/Root/Char/Materials/Face', texs['face'], threshold=0.5)
 

@@ -535,7 +535,7 @@ def write_glb(path, px, tris, size, tex_png, back_png, atlas_png, atlas_n, maps)
     unlit = {'KHR_materials_unlit': {}}
     materials = [
         {'name': 'Front', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 1},
-         'alphaMode': 'BLEND', 'extensions': unlit},
+         'alphaMode': 'MASK', 'alphaCutoff': 0.35, 'extensions': unlit},
         {'name': 'Back', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 1}, 'metallicFactor': 0, 'roughnessFactor': 1},
          'alphaMode': 'MASK', 'alphaCutoff': 0.5, 'extensions': unlit},
         {'name': 'Face', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 2}, 'metallicFactor': 0, 'roughnessFactor': 1},
